@@ -1,7 +1,7 @@
 using System;
-using ChatClientApp.Model;
+using ClientApp.Model;
 
-namespace ChatClientApp.View
+namespace ClientApp.View
 {
     public class ConsoleView
     {

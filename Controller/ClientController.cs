@@ -1,48 +1,48 @@
-using System;
-using System.Net.Sockets;
-using System.Text;
-using ChatClientApp.Model;
-using ChatClientApp.View;
+using ClientApp.Model;
+using ClientApp.View;
 
-namespace ChatClientApp.Controller
+namespace ClientApp.Controller
 {
 	public class ClientController
 	{
 		private readonly ConsoleView view;
+		private readonly ChatClient client;
 
-		public ClientController(ConsoleView view)
+		public ClientController(ConsoleView view, ChatClient client)
 		{
 			this.view = view;
+			this.client = client;
 		}
 
-		public void Start(string serverIp, int port)
+		public void Start(string ip, int port)
 		{
 			try
 			{
-				using TcpClient client = new TcpClient(serverIp, port);
-				view.ShowInfo("Connected to server");
-
-				NetworkStream stream = client.GetStream();
+				client.Connect(ip, port);
+				view.ShowInfo($"Connected to server at {ip}:{port}");
 
 				while (true)
 				{
-					string msgText = view.GetInput("Client");
-					Message msg = new Message(msgText, "Client");
-					byte[] data = Encoding.UTF8.GetBytes(msg.Text);
-					stream.Write(data, 0, data.Length);
+					string msg = view.GetInput("Client");
+					client.SendMessage(msg);
 
-					if (msg.Text.ToLower() == "exit") break;
+					if (msg.ToLower() == "exit") break;
 
-					byte[] buffer = new byte[1024];
-					int bytesRead = stream.Read(buffer, 0, buffer.Length);
-					string reply = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-					Message serverMsg = new Message(reply, "Server");
+					string reply = client.ReceiveMessage();
+					var serverMsg = new Message(reply, "Server");
 					view.ShowMessage(serverMsg);
+
+					if (reply.ToLower() == "exit") break;
 				}
 			}
 			catch (Exception ex)
 			{
 				view.ShowError(ex.Message);
+			}
+			finally
+			{
+				client.Close();
+				view.ShowInfo("Client disconnected.");
 			}
 		}
 	}

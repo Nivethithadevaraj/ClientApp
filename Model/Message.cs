@@ -1,4 +1,4 @@
-namespace ChatClientApp.Model
+namespace ClientApp.Model
 {
     public class Message
     {
